@@ -47,6 +47,10 @@
     return true;
   }
 
+  function hasDeskLink() {
+    return !!localStorage.getItem(DATA_KEY);
+  }
+
   function ask() {
     gate.hidden = false;
     input.value = '';
@@ -78,6 +82,9 @@
 
   if (!localStorage.getItem(DATA_KEY) || !localStorage.getItem(TOKEN_KEY)) {
     ask();
+    // Preview mode: tabs and published PAPER data should still work locally.
+    // Action buttons stay blocked by API errors until a valid desk link is saved.
+    start();
     return;
   }
   start();
@@ -87,6 +94,12 @@
     started = true;
     var base = localStorage.getItem(DATA_KEY) || '';
     var apiBase = localStorage.getItem('v1_api_base') || 'http://127.0.0.1:8765';
+    // Fallback to the discovered public JSON path when opened without the
+    // one-time fragment, so the published PAPER dashboard still renders.
+    if (!base) {
+      var parts = location.pathname.split('/').filter(Boolean);
+      base = location.pathname.replace(/\/$/, '') + '/FH081ilTQImOPJZZTsWTU6-AQzjueSnFKiB34LbgOIo';
+    }
     var token = localStorage.getItem(TOKEN_KEY) || '';
     var BOTS = ['scanner', 'analyst', 'brain', 'executor', 'risk'];
     var COLORS = {
